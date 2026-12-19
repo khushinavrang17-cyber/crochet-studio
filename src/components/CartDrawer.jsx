@@ -1,5 +1,6 @@
 import { useCart } from './CartContext';
 import { useEffect, useRef } from 'react';
+import { buildCartWhatsAppUrl } from "../utils/whatsappOrder";
 
 export default function CartDrawer() {
   const { 
@@ -14,7 +15,6 @@ export default function CartDrawer() {
     getTotal, 
     getCartCount,
     copyOrderSummary,
-    openWhatsApp,
     orderConfirmation,
     setOrderConfirmation
   } = useCart();
@@ -50,6 +50,16 @@ export default function CartDrawer() {
   const shipping = getShipping();
   const total = getTotal();
   const count = getCartCount();
+
+  const handleWhatsAppCheckout = () => {
+    const items = cartItems.map(item => ({
+      name: item.name,
+      qty: item.quantity,
+      price: item.price
+    }));
+    const url = buildCartWhatsAppUrl({ items, total, customer: {} });
+    window.open(url, '_blank');
+  };
 
   return (
     <>
@@ -176,7 +186,7 @@ export default function CartDrawer() {
               </button>
               <button 
                 className="btn btn-primary btn-block"
-                onClick={openWhatsApp}
+                onClick={handleWhatsAppCheckout}
               >
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.48-1.653-1.653-.173-.173-.347-.222-.644-.074-.198.174-.867.744-1.165.941-.297.198-.347.397-.15.671.099.272.868 1.759.967 2.03.149.297.198.47.15.67-.05.198-.198.942-.223 1.164-.024.222-.17.94-.321 1.439-.15.498-.68 2.273 1.016 4.52 1.255 1.67 2.53 2.864 4.519 3.263.198.05.398.05.597-.05 1.993-.398 3.262-1.592 4.52-2.863.498-1.255.997-3.03 1.017-4.52.024-.222-.074-.42-.149-.645-.074-.198-.272-.471-.67-.646zm-6.115 5.275c-.512 0-.993-.098-1.45-.293-.456-.198-1.292-.82-1.65-1.33-.23-.34-.318-.748-.158-1.074.158-.325.65-.842 1.042-1.23.392-.387.758-.723 1.083-1.02.326-.297.723-.57 1.254-.453.348.078.736-.05 1.017.075.28.123.533.42.707.82.173.398.15.943-.1.1.348-.248.944-1.45 2.254-2.815 1.875-2.737.87-.397 1.985-.644 2.253-.62.198.024.398.297.398.62 0 .621-.992 2.253-2.415 3.306-.723.533-1.395.83-1.958 1.017-.562.187-1.174.187-1.737.025z"/>

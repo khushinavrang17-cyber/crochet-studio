@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useCart } from './CartContext';
+import { buildCustomOrderWhatsAppUrl } from '../utils/whatsappOrder';
 
 const itemTypes = [
   { value: 'plushie', label: 'Amigurumi Plushie (Animals, Characters)' },
@@ -32,7 +33,6 @@ export default function CustomOrderForm() {
   const { 
     isCustomOrderOpen, 
     setIsCustomOrderOpen, 
-    submitCustomOrder,
     orderConfirmation,
     setOrderConfirmation
   } = useCart();
@@ -86,8 +86,18 @@ export default function CustomOrderForm() {
     e.preventDefault();
     if (validateForm() && !isSubmitting) {
       setIsSubmitting(true);
-      submitCustomOrder(formData);
+      const itemTypeLabel = itemTypes.find(t => t.value === formData.itemType)?.label || formData.itemType;
+      const url = buildCustomOrderWhatsAppUrl({
+        name: '', // Could add name field to form if needed
+        phone: '', // Could add phone field to form if needed
+        itemType: itemTypeLabel,
+        notes: formData.notes
+      });
+      window.open(url, '_blank');
+      setOrderConfirmation({ type: 'success', message: 'Opening WhatsApp for custom order...' });
+      setTimeout(() => setOrderConfirmation(null), 3000);
       setIsSubmitting(false);
+      setIsCustomOrderOpen(false);
     }
   };
 
